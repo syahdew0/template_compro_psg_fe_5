@@ -8,6 +8,16 @@ const routes = [
     component: PageManagement,
   },
   {
+    path: '/services',
+    name: 'services',
+    component: PageManagement,
+  },
+  {
+    path: '/pricing',
+    name: 'pricing',
+    component: PageManagement,
+  },
+  {
     path: '/careers',
     name: 'careers',
     component: () => import('@/components/careers/CareersPage.vue'),
@@ -31,7 +41,7 @@ const routes = [
 
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHashHistory('/compro10/'),
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {

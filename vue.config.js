@@ -1,5 +1,5 @@
-const { defineConfig } = require('@vue/cli-service')
+const { defineConfig } = require("@vue/cli-service");
 module.exports = defineConfig({
-  publicPath: './', 
-  transpileDependencies: true
-})
+  publicPath: '/compro10/',
+  transpileDependencies: true,
+});

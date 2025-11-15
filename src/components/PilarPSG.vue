@@ -1,57 +1,111 @@
 <template>
-  <section class="py-16 px-4 sm:px-6 lg:px-20 bg-white">
-    <div class="text-center mb-16 max-w-3xl mx-auto">
-      <p class="text-base font-semibold text-[#3B4E9E] mb-3 tracking-wide">{{ content }}</p>
-      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">{{ title }}</h2>
-    </div>
+  <section class="py-20 px-4 sm:px-6 lg:px-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <!-- Left Content Section -->
+        <div class="space-y-8">
+          <!-- Badge -->
+          <div class="inline-block opacity-0 animate-fade-in">
+            <span class="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-md text-sm">
+              {{ badge || 'Best 1Saas Featus' }}
+            </span>
+          </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-7xl mx-auto">
-      <div
-        v-for="(item, index) in items"
-        :key="index"
-        class="text-center group cursor-pointer transition-all duration-300 ease-out hover:-translate-y-2"
-      >
-        <!-- Icon Container -->
-        <div class="mb-6 flex justify-center">
-          <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center transition-all duration-300 group-hover:bg-blue-100">
-            <svg class="w-10 h-10 text-[#3B4E9E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <!-- Icon akan berbeda untuk setiap item, ini contoh default -->
-              <template v-if="index === 0">
-                <!-- Pie chart icon -->
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
-              </template>
-              <template v-else-if="index === 1">
-                <!-- Growth chart icon -->
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
-              </template>
-              <template v-else>
-                <!-- Globe icon -->
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
-              </template>
-            </svg>
+          <!-- Heading with Green Underline -->
+          <div class="opacity-0 animate-fade-in" style="animation-delay: 100ms;">
+            <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
+              <span class="inline-block relative pb-1">
+                Every feature
+                <span class="absolute bottom-0 left-0 w-full h-4 bg-green-300 -z-10 rounded-sm"></span>
+              </span>
+              <span class="block mt-1">you need,</span>
+              <span class="block mt-1">all in a single</span>
+              <span class="block mt-1">system</span>
+            </h2>
+            <p class="text-gray-600 text-lg leading-relaxed mt-6">
+              {{ description || 'Our software solutions empower businesses across industries, driving growth, and enhancing efficiency.' }}
+            </p>
+          </div>
+
+          <!-- Feature List -->
+          <div class="space-y-5 pt-4">
+            <div 
+              v-for="(feature, index) in features" 
+              :key="index"
+              class="flex items-center gap-3 opacity-0 animate-fade-in"
+              :style="{ animationDelay: `${200 + index * 100}ms` }"
+            >
+              <svg class="w-6 h-6 text-lime-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span class="text-gray-800 text-lg font-normal">{{ feature }}</span>
+            </div>
           </div>
         </div>
 
-        <!-- Content -->
-        <div>
-          <h3 class="text-xl font-bold text-gray-900 mb-3">{{ item.title }}</h3>
-          <p class="text-gray-600 text-base mb-6 leading-relaxed">{{ item.content }}</p>
-          
-          <!-- CTA Link -->
-          <a href="#" class="inline-flex items-center text-gray-900 font-semibold hover:text-blue-600 transition-colors duration-300 group/link">
-            Get started today
-            <svg class="w-5 h-5 ml-2 transform transition-transform duration-300 group-hover/link:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-            </svg>
-          </a>
-          <div class="h-0.5 w-16 bg-yellow-400 mt-2 mx-auto transition-all duration-300 group-hover:w-24"></div>
+        <!-- Right Stats Grid -->
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Stat Card 1 - Top Left -->
+          <div 
+            class="bg-white rounded-3xl p-10 transition-all duration-500 ease-out hover:shadow-2xl group opacity-0 animate-slide-up cursor-pointer flex flex-col justify-center items-center text-center"
+            style="animation-delay: 300ms;"
+          >
+            <div class="space-y-4">
+              <div class="text-6xl lg:text-7xl font-bold text-gray-900 group-hover:scale-105 transition-transform duration-300">
+                {{ stats[0]?.value || '25 M+' }}
+              </div>
+              <div class="text-gray-900 font-semibold text-lg">
+                {{ stats[0]?.label || 'Monthly Downloads' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat Card 2 - Top Right -->
+          <div 
+            class="bg-white rounded-3xl p-10 transition-all duration-500 ease-out hover:shadow-2xl group opacity-0 animate-slide-up cursor-pointer flex flex-col justify-center items-center text-center"
+            style="animation-delay: 400ms;"
+          >
+            <div class="space-y-4">
+              <div class="text-6xl lg:text-7xl font-bold text-gray-900 group-hover:scale-105 transition-transform duration-300">
+                {{ stats[1]?.value || '1,000 +' }}
+              </div>
+              <div class="text-gray-900 font-semibold text-lg">
+                {{ stats[1]?.label || 'Expert-built templates' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat Card 3 - Bottom Left -->
+          <div 
+            class="bg-white rounded-3xl p-10 transition-all duration-500 ease-out hover:shadow-2xl group opacity-0 animate-slide-up cursor-pointer flex flex-col justify-center items-center text-center"
+            style="animation-delay: 500ms;"
+          >
+            <div class="space-y-4">
+              <div class="text-6xl lg:text-7xl font-bold text-gray-900 group-hover:scale-105 transition-transform duration-300">
+                {{ stats[2]?.value || '99 %' }}
+              </div>
+              <div class="text-gray-900 font-semibold text-lg">
+                {{ stats[2]?.label || 'Page Speed' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat Card 4 - Bottom Right -->
+          <div 
+            class="bg-white rounded-3xl p-10 transition-all duration-500 ease-out hover:shadow-2xl group opacity-0 animate-slide-up cursor-pointer flex flex-col justify-center items-center text-center"
+            style="animation-delay: 600ms;"
+          >
+            <div class="space-y-4">
+              <div class="text-6xl lg:text-7xl font-bold text-gray-900 group-hover:scale-105 transition-transform duration-300">
+                {{ stats[3]?.value || '250 ms' }}
+              </div>
+              <div class="text-gray-900 font-semibold text-lg">
+                {{ stats[3]?.label || 'Load Time' }}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <p v-if="items.length === 0" class="text-center text-gray-400 col-span-full">
-        Belum ada data pilar ditambahkan.
-      </p>
     </div>
   </section>
 </template>
@@ -59,65 +113,123 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 
-const title = ref('')
-const content = ref('')
-const items = ref([])
+const badge = ref('')
+const description = ref('')
+
+const features = ref([
+  'AI-Powered Automation',
+  'Intuitive User Interface',
+  'Seamless Integrations'
+])
+
+const stats = ref([
+  { value: '25 M+', label: 'Monthly Downloads' },
+  { value: '1,000 +', label: 'Expert-built templates' },
+  { value: '99 %', label: 'Page Speed' },
+  { value: '250 ms', label: 'Load Time' }
+])
 
 onMounted(() => {
   const raw = localStorage.getItem('customPageData:Home')
-  if (!raw) return console.warn('Data customPage Home tidak ditemukan.')
+  if (!raw) {
+    console.warn('Data customPage Home tidak ditemukan, menggunakan default data.')
+    return
+  }
 
   try {
     const data = JSON.parse(raw)
 
-
-    // --- Ambil pilar utama
+    // Ambil data badge
     try {
-      const parsedPilar = typeof data.pilar3 === 'string'
-        ? JSON.parse(data.pilar3)
-        : data.pilar3
-      title.value = parsedPilar?.title || ''
-      content.value = parsedPilar?.content || ''
+      const parsedBadge = typeof data.benefit_badge5 === 'string'
+        ? JSON.parse(data.benefit_badge5)
+        : data.benefit_badge5
+      if (parsedBadge?.content) badge.value = parsedBadge.content
     } catch (e) {
-      console.warn('Gagal parse pilar:', e.message)
+      console.warn('Gagal parse benefit_badge5:', e.message)
     }
 
-    // --- Ambil dan parsing pilar_items
-    const parsedItems = []
-    const pilarRaw = data.pilar_items3
-
-    if (Array.isArray(pilarRaw)) {
-      for (const entry of pilarRaw) {
-        try {
-          const item = typeof entry === 'string' ? JSON.parse(entry) : entry
-          if (item && typeof item === 'object') parsedItems.push(item)
-        } catch (e) {
-          console.warn('Gagal parse item pilar_items:', e.message)
-        }
-      }
-    } else if (typeof pilarRaw === 'string') {
-      try {
-        const parsed = JSON.parse(pilarRaw)
-        if (Array.isArray(parsed)) {
-          parsedItems.push(...parsed)
-        } else if (typeof parsed === 'object') {
-          parsedItems.push(parsed)
-        }
-      } catch (e) {
-        console.warn('Gagal parse string pilar_items:', e.message)
-      }
-    } else if (typeof pilarRaw === 'object' && pilarRaw !== null) {
-      parsedItems.push(pilarRaw)
+    // Ambil data description
+    try {
+      const parsedMain = typeof data.features_main4 === 'string'
+        ? JSON.parse(data.features_main4)
+        : data.features_mai
+      if (parsedMain?.content) description.value = parsedMain.content
+    } catch (e) {
+      console.warn('Gagal parse features_main4:', e.message)
     }
 
-    // --- Assign final
-    items.value = parsedItems.map((item, i) => ({
-      title: item?.title || `Item ${i + 1}`,
-      content: item?.content || ''
-    }))
+    // Ambil data features list dan stats
+    try {
+      const itemsRaw = data.features_itm4
+      const parsedItems = []
+
+      if (Array.isArray(itemsRaw)) {
+        for (const entry of itemsRaw) {
+          try {
+            const item = typeof entry === 'string' ? JSON.parse(entry) : entry
+            if (item && typeof item === 'object') parsedItems.push(item)
+          } catch (e) {
+            console.warn('Gagal parse item features_item4:', e.message)
+          }
+        }
+      }
+
+      // Ambil 3 item pertama untuk features list
+      if (parsedItems.length > 0) {
+        features.value = parsedItems.slice(0, 3).map(item => item.title || item.content || '')
+      }
+
+      // Ambil 4 item untuk stats (jika ada lebih dari 3 item)
+      if (parsedItems.length > 3) {
+        stats.value = parsedItems.slice(3, 7).map(item => ({
+          value: item.title || '',
+          label: item.content || ''
+        }))
+      }
+    } catch (e) {
+      console.warn('Gagal parse features_item4:', e.message)
+    }
 
   } catch (err) {
     console.error('Error parsing localStorage customPageData:', err)
   }
 })
 </script>
+
+<style scoped>
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Hover effect untuk stats */
+.group:hover {
+  transform: translateY(-8px);
+}
+</style>
