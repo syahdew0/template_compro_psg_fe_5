@@ -10,12 +10,12 @@
         <!-- Company Info -->
         <div class="lg:w-1/3 space-y-6">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center">
+            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
               <img
                 v-if="psg5?.icon"
                 :src="getImage(psg5.icon)"
                 alt="company icon"
-                class="w-7 h-7 object-contain"
+                class="w-8 h-8 object-contain"
               />
               <svg v-else viewBox="0 0 40 40" fill="none" class="w-7 h-7 text-white">
                 <circle cx="13" cy="20" r="13" fill="currentColor" />
@@ -23,10 +23,10 @@
               </svg>
             </div>
             <div>
-              <p class="text-xl font-semibold">{{ psg5?.title || 'Sierra' }}</p>
+              <p class="text-3xl font-semibold">{{ psg5?.title || 'Sierra' }}</p>
             </div>
           </div>
-          <p class="text-base text-white/70 leading-relaxed max-w-sm">
+          <p class="text-lg text-white leading-relaxed max-w-sm">
             {{ psg5?.content }}
           </p>
 
@@ -35,17 +35,17 @@
         <!-- Navigation Columns -->
         <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-10 text-sm">
           <div v-for="(column, colIndex) in groupedNavlinks" :key="'col-' + colIndex" class="space-y-4">
-            <p class="text-base font-semibold text-white">{{ column.title }}</p>
+            <p class="text-lg font-semibold text-white">{{ column.title }}</p>
             <ul class="space-y-3">
               <li v-for="(item, itemIndex) in column.items" :key="'item-' + itemIndex">
                 <a
                   :href="item.link || '#'"
-                  class="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+                  class="flex items-center gap-3 text-lg text-white hover:text-green-300 transition-colors"
                 >
                   <span>{{ item.title }}</span>
                   <span
                     v-if="isHiringLink(item.title)"
-                    class="px-3 py-0.5 text-xs rounded-full bg-lime-400 text-emerald-900 font-semibold"
+                    class="px-2 py-0.5 text-sm rounded-full bg-green-300 text-emerald-900 font-semibold"
                   >
                     Hiring
                   </span>
@@ -63,11 +63,11 @@
               type="email"
               placeholder="Email"
               v-model="email"
-              class="flex-1 rounded-full bg-white/10 text-white placeholder-white/50 px-5 py-3 focus:outline-none focus:ring-2 focus:ring-lime-300/70"
+              class="flex-1 rounded-xl bg-white/10 text-white placeholder-white/50 px-5 py-3 focus:outline-none focus:ring-2 focus:ring-lime-300/70"
             />
             <button
               type="submit"
-              class="rounded-full bg-lime-400 text-emerald-900 font-semibold px-6 py-3 hover:bg-lime-300 transition-colors"
+              class="rounded-xl bg-green-300 text-emerald-900 font-semibold px-6 py-3 hover:bg-white transition-colors"
             >
               {{ footerButton.title }}
             </button>

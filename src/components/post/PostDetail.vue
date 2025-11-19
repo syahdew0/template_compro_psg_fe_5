@@ -1,38 +1,41 @@
 <template>
-  <section class="min-h-screen bg-white py-28 px-4 lg:px-24">
-    <div v-if="post" class="max-w-4xl mx-auto">
-      <!-- Gambar Utama -->
-      <div v-if="post.thumbnail_url" class="overflow-hidden rounded-3xl shadow mb-8 aspect-video">
-        <img
-          :src="getImageUrl(post.thumbnail_url)"
-          alt="Post Image"
-          class="w-full h-full object-cover"
-        />
-      </div>
-        <router-link
-        to="/news"
-        class="inline-block mb-6 text-sm text-blue-600 hover:underline hover:text-blue-800"
-        >
-        ← Kembali ke news
-        </router-link>
-      <!-- Judul & Info -->
-      <h1 class="text-4xl font-bold text-gray-800 mb-4">{{ post.title }}</h1>
-      <p class="text-sm text-gray-500 mb-10">
-        Dipublikasikan pada {{ formatDate(post.published_at || post.created_at) }}
+  <div class="min-h-screen bg-white px-4 lg:px-24 py-12">
+    <router-link
+      to="/blog"
+      class="inline-flex items-center text-sm text-emerald-900 hover:underline mb-8"
+    >
+      ← Back to Blog
+    </router-link>
+
+    <div v-if="loading" class="text-center text-gray-500 mt-20">
+      Loading article...
+    </div>
+
+    <div v-else-if="post" class="max-w-5xl mx-auto">
+      <p class="text-xs font-semibold tracking-wide text-emerald-800 uppercase">
+        {{ post.categories.join(', ') }}
       </p>
-
-      <!-- Konten -->
-      <div
-        class="prose prose-lg max-w-none text-gray-800"
-        v-html="post.content"
-      ></div>
+      <h1 class="mt-4 text-4xl font-bold text-gray-900">
+        {{ post.title }}
+      </h1>
+      <div class="mt-4 text-xs uppercase tracking-wide text-gray-500 space-x-3">
+        <span>{{ post.date }}</span>
+        <span>{{ post.author }}</span>
+        <span>{{ post.meta }}</span>
+      </div>
+      <img
+        v-if="post.thumbnail"
+        :src="post.thumbnail"
+        :alt="post.title"
+        class="w-full rounded-3xl mt-10 mb-8 object-cover"
+      />
+      <div v-html="post.content" class="prose max-w-none text-gray-700"></div>
     </div>
 
-    <!-- Loading atau Not Found -->
-    <div v-else class="text-center text-gray-400 text-lg">
-      <p>Postingan tidak ditemukan.</p>
+    <div v-else class="text-center text-red-500 mt-20">
+      Article not found.
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup>
@@ -43,41 +46,49 @@ import { API_ENDPOINTS } from '@/config/api'
 
 const route = useRoute()
 const post = ref(null)
+const loading = ref(true)
 
-function getImageUrl(path) {
-  if (!path) return 'https://via.placeholder.com/600x400?text=No+Image'
-  return path.startsWith('http') ? path : `${API_ENDPOINTS.media}${path}`
-}
-
-function formatDate(dateStr) {
+const formatDate = (dateStr) => {
+  if (!dateStr) return ''
   const date = new Date(dateStr)
+  if (Number.isNaN(date.getTime())) return ''
   return date.toLocaleDateString('id-ID', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric',
+    day: 'numeric'
   })
+}
+
+const getImageUrl = (path) => {
+  if (!path) return ''
+  return String(path).startsWith('http')
+    ? path
+    : `${API_ENDPOINTS.media}${path}`
 }
 
 onMounted(async () => {
   try {
-    const slug = route.params.slug
-    const res = await axios.get(API_ENDPOINTS.postBySlug(slug))
-    console.log('RESPONS DARI API:', res.data)
-    post.value = res.data
+    const res = await axios.get(`${API_ENDPOINTS.posts}?type=post`)
+    const posts = res.data?.data || []
+    const found = posts.find(item => item.slug === route.params.slug)
+
+    if (found) {
+      post.value = {
+        title: found.title || '',
+        categories: (found.post_categories || [])
+          .map(pc => pc.category?.name)
+          .filter(Boolean),
+        date: formatDate(found.published_at || found.created_at),
+        author: found.author?.name || 'Admin',
+        meta: `${found.comment_count || 0} comments`,
+        thumbnail: getImageUrl(found.thumbnail_url),
+        content: found.content || ''
+      }
+    }
   } catch (err) {
-    console.error('Gagal memuat detail postingan:', err)
+    console.error('Failed to load article detail:', err)
+  } finally {
+    loading.value = false
   }
 })
-
 </script>
-
-<style scoped>
-.prose img {
-  border-radius: 1rem;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-}
-.aspect-video {
-  aspect-ratio: 16 / 9;
-}
-</style>

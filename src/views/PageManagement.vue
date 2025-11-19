@@ -32,6 +32,51 @@
         <AboutPSG :pageData="PageManagementData" />
       </section>
 
+      <section
+        ref="sectionSeamless"
+        id="seamlessTool"
+        class="mb-16 animate-on-scroll"
+        data-animation="fade-in-up"
+      >
+        <SeamlessTool :pageData="PageManagementData" />
+      </section>
+
+      <section
+        ref="sectionTestimonials"
+        id="customerTestimonials"
+        class="animate-on-scroll"
+        data-animation="fade-in-up"
+      >
+        <CustomerTestimonials :pageData="PageManagementData" />
+      </section>
+
+      <section
+        ref="sectionSocialHome"
+        id="socialHome"
+        class="mb-16 animate-on-scroll"
+        data-animation="fade-in-up"
+      >
+        <SocialHome :pageData="PageManagementData" />
+      </section>
+
+      <section
+        ref="sectionFlexiblePricing"
+        id="flexiblePricing"
+        class="mb-16 animate-on-scroll"
+        data-animation="fade-in-up"
+      >
+        <FlexiblePricing :pageData="PageManagementData" />
+      </section>
+
+      <section
+        ref="sectionNewsHome"
+        id="newsHomeSection"
+        class="mb-16 animate-on-scroll"
+        data-animation="fade-in-up"
+      >
+        <NewsHome :pageData="PageManagementData" />
+      </section>
+
       <section 
         ref="sectionCompare"
         id="ComparePlans"
@@ -79,7 +124,16 @@
         <SuperchargeCTA :pageData="PageManagementData" />
       </section>
 
-      
+      <section
+        ref="sectionLaunchToday"
+        id="launchToday"
+        class="animate-on-scroll"
+        data-animation="fade-in-up"
+      >
+        <LaunchTodayCTA :pageData="PageManagementData" />
+      </section>
+
+ 
     </template>
 
     <template v-else>
@@ -103,8 +157,14 @@ import AskQuestion from '@/components/AskQuestion.vue'
 import OurClients from '@/components/OurClients.vue'
 import ServiceBenefit from '@/components/ServiceBenefit.vue'
 import SuperchargeCTA from '@/components/SuperchargeCTA.vue'
+import LaunchTodayCTA from '@/components/LaunchTodayCTA.vue'
 import ServiceSection from '@/components/ServiceSection.vue'
 import PricingSection from '@/components/PricingSection.vue'
+import SeamlessTool from '@/components/SeamlessTool.vue'
+import CustomerTestimonials from '@/components/CustomerTestimonials.vue'
+import SocialHome from '@/components/SocialHome.vue'
+import FlexiblePricing from '@/components/FlexiblePricing.vue'
+import NewsHome from '@/components/NewsHome.vue'
 
 
 // State utama
@@ -123,14 +183,21 @@ const heroComponent = computed(() => {
 const section1 = ref(null)
 const sectionCustomerData = ref(null)
 const section2 = ref(null)
+const sectionSeamless = ref(null)
+const sectionTestimonials = ref(null)
 const sectionCompare = ref(null)
 const section3 = ref(null)
 const section4 = ref(null)
 const section5 = ref(null)
 const section6 = ref(null)
+const sectionLaunchToday = ref(null)
 const sectionFaq = ref(null)
 const section7 = ref(null)
 const section8 = ref(null)
+const sectionSocialHome = ref(null)
+const sectionFlexiblePricing = ref(null)
+const sectionNewsHome = ref(null)
+
 
 // Intersection Observer
 let observer = null
@@ -175,14 +242,20 @@ const setupIntersectionObserver = () => {
     section1.value,
     sectionCustomerData.value,
     section2.value,
+    sectionSeamless.value,
+    sectionTestimonials.value,
     sectionCompare.value,
     section3.value,
     section4.value,
     section5.value,
     section6.value,
+    sectionLaunchToday.value,
     sectionFaq.value,
     section7.value,
     section8.value,
+    sectionSocialHome.value,
+    sectionFlexiblePricing.value,
+    sectionNewsHome.value,
   ]
 
   sections.forEach(section => {

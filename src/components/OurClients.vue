@@ -52,25 +52,6 @@
 
         <!-- Right Column - Visual Content -->
         <div class="space-y-6">
-          <!-- Stats Cards -->
-          <!-- <div class="flex flex-col sm:flex-row gap-4 mb-8">
-            <div
-              v-for="(stat, index) in statsCards"
-              :key="index"
-              :class="[
-                stat.color,
-                stat.color === 'bg-green-900' ? 'text-white' : 'text-gray-900',
-                'rounded-2xl p-6 flex-1'
-              ]"
-            >
-              <div class="text-sm font-medium mb-2 opacity-90">
-                {{ stat.label }}
-              </div>
-              <div class="text-4xl font-bold">
-                {{ stat.value }}
-              </div>
-            </div>
-          </div> -->
 
           <!-- Main Image with User Avatars -->
           <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
@@ -80,21 +61,7 @@
                 alt="Dashboard preview"
                 class="w-full h-auto object-cover"
               />
-              
-              <!-- User Avatars Overlay -->
-              <!-- <div class="absolute bottom-4 left-4 right-4 space-y-3">
-                <div
-                  v-for="user in 3"
-                  :key="user"
-                  class="bg-white rounded-lg p-3 flex items-center space-x-3 shadow-md"
-                >
-                  <div class="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"></div>
-                  <div class="flex-1 space-y-2">
-                    <div class="h-2 bg-gray-200 rounded w-3/4"></div>
-                    <div class="h-2 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                </div>
-              </div> -->
+      
             </div>
           </div>
         </div>
@@ -181,10 +148,7 @@ onMounted(() => {
     marketingItems.value = parsedList.filter(item => item?.title)
 
     // Mock stats cards - sesuaikan dengan struktur data Anda
-    statsCards.value = [
-      { label: 'Email campaign', value: '73,901', color: 'bg-green-900' },
-      { label: 'Unique visitors', value: '84,782', color: 'bg-green-300' }
-    ]
+    statsCards.value = []
 
   } catch (err) {
     console.error('Error parsing social media section from localStorage:', err)

@@ -5,7 +5,7 @@
   >
     <div class="flex items-center justify-between px-6 md:px-10 py-4 lg:px-16">
       <!-- Logo & Title -->
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-3 cursor-pointer" @click="navigateHome">
         <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="h-8 w-auto" />
         <p class="text-lg md:text-xl font-semibold text-gray-900">
           {{ title }}
@@ -240,6 +240,15 @@ const scrollToElement = (id) => {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   })
+}
+
+// Navigate to home when clicking brand
+const navigateHome = () => {
+  if (route.path !== '/') {
+    router.push('/')
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 }
 
 // Navigate or scroll

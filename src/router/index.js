@@ -8,6 +8,21 @@ const routes = [
     component: PageManagement,
   },
   {
+    path: '/blog',
+    name: 'blog',
+    component: () => import('@/views/BlogPage.vue'),
+  },
+  {
+    path: '/contact',
+    name: 'contact',
+    component: () => import('@/views/ContactPage.vue'),
+  },
+  {
+    path: '/help',
+    name: 'help',
+    component: () => import('@/views/HelpPage.vue'),
+  },
+  {
     path: '/services',
     name: 'services',
     component: PageManagement,
