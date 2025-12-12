@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-[#022f24] text-white px-6 py-20 relative overflow-hidden">
+  <footer class="bg-[#022f24] text-white px-6 py-14 relative overflow-hidden">
     <div class="absolute inset-0 opacity-30 pointer-events-none">
       <div class="absolute -bottom-10 -right-8 w-52 h-52 rounded-full bg-emerald-500 blur-3xl"></div>
       <div class="absolute top-10 left-10 w-44 h-44 rounded-full bg-lime-400/40 blur-3xl"></div>

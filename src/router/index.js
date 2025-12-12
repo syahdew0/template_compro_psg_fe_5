@@ -56,7 +56,7 @@ const routes = [
 
 
 const router = createRouter({
-  history: createWebHashHistory('/compro10/'),
+  history: createWebHashHistory(window.PATH_URL),
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {

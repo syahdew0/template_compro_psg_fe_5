@@ -1,10 +1,10 @@
 // config/api.js
 // export const API_URL = 'ttps://api-be-psg.pasifiksgroup.com:8443'
-export const API_URL = 'http://localhost:3001'
+// export const API_URL = 'http://localhost:3001'
 // export const API_URL = 'compro.pasifiksgroup.com:8443'
 // export const API_URL = window.APIS_URL || 'http://localhost:3001';
 // export const API_URL = process.env.VUE_APP_API_URL;
-// export const API_URL = window.APIS_URL;
+export const API_URL = window.APIS_URL;
 
 export const API_ENDPOINTS = {
   siteInfo: () => `${API_URL}/apis/public/site-info`,

@@ -4,7 +4,7 @@
       <!-- Fade In dari atas -->
       <section 
         ref="section1"
-        class="mb-16 animate-on-scroll" 
+        class=" animate-on-scroll" 
         data-animation="fade-in-down"
         id="home"
       >
@@ -17,8 +17,9 @@
       <section 
         ref="sectionCustomerData"
         id="CustomerData" 
-        class="mb-16 animate-on-scroll" 
+        class=" animate-on-scroll" 
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <CustomerData :pageData="PageManagementData" />
       </section>
@@ -26,8 +27,9 @@
       <section 
         ref="section2"
         id="AboutPSG" 
-        class="mb-16 animate-on-scroll" 
+        class="animate-on-scroll" 
         data-animation="fade-in-up"
+        v-if="isHomePage || isServicesPage"
       >
         <AboutPSG :pageData="PageManagementData" />
       </section>
@@ -35,8 +37,9 @@
       <section
         ref="sectionSeamless"
         id="seamlessTool"
-        class="mb-16 animate-on-scroll"
+        class=" animate-on-scroll"
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <SeamlessTool :pageData="PageManagementData" />
       </section>
@@ -46,6 +49,7 @@
         id="customerTestimonials"
         class="animate-on-scroll"
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <CustomerTestimonials :pageData="PageManagementData" />
       </section>
@@ -53,8 +57,9 @@
       <section
         ref="sectionSocialHome"
         id="socialHome"
-        class="mb-16 animate-on-scroll"
+        class=" animate-on-scroll"
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <SocialHome :pageData="PageManagementData" />
       </section>
@@ -62,8 +67,9 @@
       <section
         ref="sectionFlexiblePricing"
         id="flexiblePricing"
-        class="mb-16 animate-on-scroll"
+        class=" animate-on-scroll"
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <FlexiblePricing :pageData="PageManagementData" />
       </section>
@@ -71,8 +77,9 @@
       <section
         ref="sectionNewsHome"
         id="newsHomeSection"
-        class="mb-16 animate-on-scroll"
+        class=" animate-on-scroll"
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <NewsHome :pageData="PageManagementData" />
       </section>
@@ -80,8 +87,9 @@
       <section 
         ref="sectionCompare"
         id="ComparePlans"
-        class="mb-16 animate-on-scroll" 
+        class=" animate-on-scroll" 
         data-animation="fade-in-up"
+        v-if="isPricingPage"
       >
         <ComparePlans :pageData="PageManagementData" />
       </section>
@@ -89,8 +97,9 @@
       <section 
         ref="sectionFaq"
         id="AskQuestion"
-        class="mb-16 animate-on-scroll" 
+        class=" animate-on-scroll" 
         data-animation="fade-in-up"
+        v-if="isPricingPage"
       >
         <AskQuestion :pageData="PageManagementData" />
       </section>
@@ -98,8 +107,9 @@
       <section 
         ref="section3"
         id="OurClients"
-        class="mb-16 animate-on-scroll" 
+        class=" animate-on-scroll" 
         data-animation="zoom-in"
+        v-if="isServicesPage"
       >
         <OurClients :pageData="PageManagementData" />
       </section>
@@ -111,6 +121,7 @@
         id="serviceBenefit" 
         class="mb-10 animate-on-scroll" 
         data-animation="slide-in-left"
+        v-if="isServicesPage"
       >
         <ServiceBenefit :pageData="PageManagementData" />
       </section>
@@ -118,8 +129,9 @@
       <section 
         ref="section6"
         id="ctaSupercharge" 
-        class="mb-16 animate-on-scroll" 
+        class=" animate-on-scroll" 
         data-animation="fade-in-up"
+        v-if="showSupercharge"
       >
         <SuperchargeCTA :pageData="PageManagementData" />
       </section>
@@ -129,6 +141,7 @@
         id="launchToday"
         class="animate-on-scroll"
         data-animation="fade-in-up"
+        v-if="isHomePage"
       >
         <LaunchTodayCTA :pageData="PageManagementData" />
       </section>
@@ -143,7 +156,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, nextTick, computed } from 'vue'
+import { onMounted, onUnmounted, ref, nextTick, computed, watch } from 'vue'
 import axios from 'axios'
 import { API_ENDPOINTS } from '@/config/api'
 import { useRoute } from 'vue-router'
@@ -171,8 +184,38 @@ import NewsHome from '@/components/NewsHome.vue'
 const PageManagementData = ref({})
 const isReady = ref(false)
 const route = useRoute()
+
+const HOME_PAGE = 'Home'
+const PRICING_PAGE = 'Pricing'
+const HOME_STORAGE_KEY = `customPageData:${HOME_PAGE}`
+const PRICING_STORAGE_KEY = `customPageData:${PRICING_PAGE}`
+const PRICING_TAGS = [
+  'compare5',
+  'compare_atribut5',
+  'compare_button',
+  'compare_main5',
+  'item5_1',
+  'item5_2',
+  'item5_3',
+  'item5_4',
+  'item5_5',
+  'item5_6',
+  'Item5_1',
+  'Item5_2',
+  'Item5_3',
+  'Item5_4',
+  'Item5_5',
+  'Item5_6',
+  'pricing_compare5',
+  'pricing_plan5',
+  'pricing_metric5',
+  'pricing_feature5'
+]
+
+const isHomePage = computed(() => route.name === 'home')
 const isServicesPage = computed(() => route.name === 'services')
 const isPricingPage = computed(() => route.name === 'pricing')
+const showSupercharge = computed(() => isServicesPage.value || isPricingPage.value)
 const heroComponent = computed(() => {
   if (isPricingPage.value) return PricingSection
   if (isServicesPage.value) return ServiceSection
@@ -187,13 +230,10 @@ const sectionSeamless = ref(null)
 const sectionTestimonials = ref(null)
 const sectionCompare = ref(null)
 const section3 = ref(null)
-const section4 = ref(null)
 const section5 = ref(null)
 const section6 = ref(null)
 const sectionLaunchToday = ref(null)
 const sectionFaq = ref(null)
-const section7 = ref(null)
-const section8 = ref(null)
 const sectionSocialHome = ref(null)
 const sectionFlexiblePricing = ref(null)
 const sectionNewsHome = ref(null)
@@ -202,7 +242,28 @@ const sectionNewsHome = ref(null)
 // Intersection Observer
 let observer = null
 
+const getActiveSections = () => [
+  section1.value,
+  sectionCustomerData.value,
+  section2.value,
+  sectionSeamless.value,
+  sectionTestimonials.value,
+  sectionSocialHome.value,
+  sectionFlexiblePricing.value,
+  sectionNewsHome.value,
+  sectionCompare.value,
+  sectionFaq.value,
+  section3.value,
+  section5.value,
+  section6.value,
+  sectionLaunchToday.value,
+].filter(Boolean)
+
 const setupIntersectionObserver = () => {
+  if (observer) {
+    observer.disconnect()
+  }
+
   const options = {
     root: null,
     rootMargin: '100px',
@@ -237,79 +298,134 @@ const setupIntersectionObserver = () => {
     })
   }, options)
 
-  // Observe semua sections
-  const sections = [
-    section1.value,
-    sectionCustomerData.value,
-    section2.value,
-    sectionSeamless.value,
-    sectionTestimonials.value,
-    sectionCompare.value,
-    section3.value,
-    section4.value,
-    section5.value,
-    section6.value,
-    sectionLaunchToday.value,
-    sectionFaq.value,
-    section7.value,
-    section8.value,
-    sectionSocialHome.value,
-    sectionFlexiblePricing.value,
-    sectionNewsHome.value,
-  ]
-
-  sections.forEach(section => {
+  getActiveSections().forEach(section => {
+    section.style.opacity = '0'
     if (section) {
       observer.observe(section)
     }
   })
 }
 
-onMounted(async () => {
-  // Ambil dari localStorage dulu
-  const localData = localStorage.getItem('customPageData:Home')
-  if (localData) {
-    PageManagementData.value = JSON.parse(localData)
+const handleScrollTarget = () => {
+  const target = localStorage.getItem('scrollTarget')
+  if (!target) return
+
+  const scrollToTarget = () => {
+    const el = document.getElementById(target)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+      localStorage.removeItem('scrollTarget')
+      return true
+    }
+    return false
   }
 
+  if (!scrollToTarget()) {
+    setTimeout(scrollToTarget, 300)
+  }
+}
+
+const getLocalData = (key) => {
+  if (typeof window === 'undefined') return null
+  const raw = localStorage.getItem(key)
+  if (!raw) return null
   try {
-    // Coba fetch terbaru dari API
-    const res = await axios.get(`${API_ENDPOINTS.customPages}?isFrontend=true&page=Home`)
-    const dataByTag = res.data?.data || {}
-    PageManagementData.value = dataByTag
-    localStorage.setItem('customPageData:Home', JSON.stringify(dataByTag))
+    return JSON.parse(raw)
+  } catch (error) {
+    console.warn(`Gagal parse data lokal untuk ${key}:`, error)
+    return null
+  }
+}
+
+const setLocalData = (key, data) => {
+  if (typeof window === 'undefined' || !data) return
+  try {
+    localStorage.setItem(key, JSON.stringify(data))
+  } catch (error) {
+    console.warn(`Gagal simpan data untuk ${key}:`, error)
+  }
+}
+
+const mergePricingData = (pricingData) => {
+  if (!pricingData || typeof pricingData !== 'object') return
+  const merged = { ...PageManagementData.value }
+  let hasChanges = false
+
+  PRICING_TAGS.forEach(tag => {
+    if (pricingData[tag] !== undefined) {
+      merged[tag] = pricingData[tag]
+      hasChanges = true
+    }
+  })
+
+  if (hasChanges) {
+    PageManagementData.value = merged
+  }
+}
+
+const fetchPageData = async (pageName) => {
+  try {
+    const res = await axios.get(`${API_ENDPOINTS.customPages}?isFrontend=true&page=${pageName}`)
+    return res.data?.data || {}
   } catch (err) {
-    console.error('Gagal fetch data halaman:', err.response?.data || err.message)
-  } finally {
-    isReady.value = true
+    console.error(`Gagal fetch data halaman ${pageName}:`, err.response?.data || err.message)
+    return null
+  }
+}
 
-    // Setup Intersection Observer setelah DOM ready
-    nextTick(() => {
-      setupIntersectionObserver()
-
-      // Scroll ke target jika ada
-      const target = localStorage.getItem('scrollTarget')
-      if (target) {
-        const el = document.getElementById(target)
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' })
-          localStorage.removeItem('scrollTarget')
-        } else {
-          // Retry sekali lagi jika belum muncul
-          setTimeout(() => {
-            const retryEl = document.getElementById(target)
-            if (retryEl) {
-              retryEl.scrollIntoView({ behavior: 'smooth' })
-              localStorage.removeItem('scrollTarget')
-            }
-          }, 300)
-        }
-      }
-    })
+const loadHomeData = async () => {
+  const localData = getLocalData(HOME_STORAGE_KEY)
+  if (localData) {
+    PageManagementData.value = localData
   }
 
+  const remoteData = await fetchPageData(HOME_PAGE)
+  if (remoteData) {
+    PageManagementData.value = remoteData
+    setLocalData(HOME_STORAGE_KEY, remoteData)
+  }
+}
+
+const loadPricingData = async () => {
+  const localData = getLocalData(PRICING_STORAGE_KEY)
+  if (localData) {
+    mergePricingData(localData)
+  }
+
+  const remoteData = await fetchPageData(PRICING_PAGE)
+  if (remoteData) {
+    mergePricingData(remoteData)
+    setLocalData(PRICING_STORAGE_KEY, remoteData)
+  }
+}
+
+const initializeData = async () => {
+  await loadHomeData()
+  if (isPricingPage.value) {
+    await loadPricingData()
+  }
+  isReady.value = true
+  await nextTick()
+  setupIntersectionObserver()
+  handleScrollTarget()
+}
+
+onMounted(async () => {
+  await initializeData()
   console.log('📦 DATA PageManagementData:', PageManagementData.value)
 })
+
+watch(
+  () => route.name,
+  async (newName) => {
+    if (newName === 'pricing') {
+      await loadPricingData()
+    }
+    await nextTick()
+    setupIntersectionObserver()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+)
 
 onUnmounted(() => {
   // Cleanup observer

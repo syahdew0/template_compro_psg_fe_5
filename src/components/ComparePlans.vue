@@ -88,7 +88,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 
 /* global defineProps */
 const props = defineProps({
@@ -99,7 +99,7 @@ const props = defineProps({
 })
 
 const header = ref({
-  title: 'Compare plans',
+  title: 'Compare plans1',
   subtitle: 'Transparent pricing for every stage.'
 })
 
@@ -156,67 +156,210 @@ const gridStyle = computed(() => ({
   gridTemplateColumns: `2fr repeat(${planKeys.value.length}, minmax(0, 1fr))`
 }))
 
-const parseField = (data) => {
-  if (!data) return null
-  if (typeof data === 'string') {
-    try {
-      return JSON.parse(data)
-    } catch (error) {
-      console.warn('Failed to parse compare plans data:', error)
-      return null
+const tryParseJSON = (value) => {
+  if (typeof value !== 'string') return null
+  try {
+    return JSON.parse(value)
+  } catch {
+    return null
+  }
+}
+
+const normalizeEntry = (entry) => {
+  if (typeof entry === 'string') {
+    const parsed = tryParseJSON(entry)
+    return parsed !== null ? parsed : entry
+  }
+  return entry
+}
+
+const toObjectData = (value) => {
+  if (!value) return null
+  if (typeof value === 'object') return value
+  const parsed = tryParseJSON(value)
+  return parsed && typeof parsed === 'object' ? parsed : null
+}
+
+const toArrayData = (value) => {
+  if (!value) return []
+  if (Array.isArray(value)) return value.map(normalizeEntry)
+  if (typeof value === 'object') return [value]
+  if (typeof value === 'string') {
+    const parsed = tryParseJSON(value)
+    if (Array.isArray(parsed)) return parsed.map(normalizeEntry)
+    if (parsed !== null) return [normalizeEntry(parsed)]
+    return [value]
+  }
+  return []
+}
+
+const slugify = (value = '') => value
+  .toString()
+  .trim()
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+
+const extractValueText = (value) => {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'object') {
+    if (value.value !== undefined && value.value !== null && value.value !== '') return value.value
+    if (value.title !== undefined && value.title !== '') return value.title
+    if (value.content !== undefined && value.content !== '') return value.content
+    if (value.text !== undefined && value.text !== '') return value.text
+  }
+  if (typeof value === 'string') return value.trim()
+  return value
+}
+
+const extractPriceAndCadence = (plan) => {
+  if (plan.price) {
+    return {
+      price: plan.price,
+      cadence: plan.cadence || plan.cycle || ''
     }
   }
-  return data
+
+  const raw = plan.content || plan.value || ''
+  const trimmed = typeof raw === 'string' ? raw.trim() : raw
+  if (!trimmed) {
+    return { price: '$0', cadence: '/mo' }
+  }
+
+  const parts = String(trimmed).split(/\s+/)
+  return {
+    price: parts[0],
+    cadence: parts.slice(1).join(' ')
+  }
 }
 
 const normalizePlans = (planList) => {
-  if (!Array.isArray(planList)) return
-  plans.value = planList.map((plan, index) => ({
-    key: plan.key || plan.slug || plan.name?.toLowerCase() || `plan-${index}`,
-    name: plan.name || plan.title || `Plan ${index + 1}`,
-    price: plan.price || '$0',
-    cadence: plan.cadence || plan.cycle || '/mo',
-    buttonLabel: plan.buttonLabel || plan.button || `Select ${plan.name || plan.title || `Plan ${index + 1}`}`,
-    link: plan.link || '#',
-    highlight: !!plan.highlight
-  }))
-}
+  if (!planList.length) return
+  const previousPlans = [...plans.value]
+  plans.value = planList.map((plan, index) => {
+    const name = plan.name || plan.title || `Plan ${index + 1}`
+    const { price, cadence } = extractPriceAndCadence(plan)
+    const fallback = previousPlans[index] || {}
 
-const normalizeMetrics = (metricList) => {
-  if (!Array.isArray(metricList)) return
-  metrics.value = metricList.map(metric => ({
-    title: metric.title || 'Metric',
-    subtitle: metric.subtitle || metric.content || '',
-    values: metric.values || {}
-  }))
-}
-
-const normalizeFeatures = (featureList) => {
-  if (!Array.isArray(featureList)) return
-  features.value = featureList.map(feature => ({
-    title: feature.title || 'Feature',
-    subtitle: feature.subtitle || feature.content || '',
-    values: feature.values || {}
-  }))
-}
-
-const extractArray = (value) => {
-  if (!value) return null
-  if (Array.isArray(value)) return value
-  if (typeof value === 'string') {
-    try {
-      const parsed = JSON.parse(value)
-      return Array.isArray(parsed) ? parsed : null
-    } catch {
-      return null
+    return {
+      key: plan.key || plan.slug || slugify(name) || slugify(plan.content) || `plan-${index}`,
+      name,
+      price: price || fallback.price || '$0',
+      cadence: cadence || fallback.cadence || '/mo',
+      buttonLabel: plan.buttonLabel || plan.button || fallback.buttonLabel || `Select ${name}`,
+      link: plan.link || plan.url || fallback.link || '#',
+      highlight: typeof plan.highlight === 'boolean' ? plan.highlight : (fallback.highlight ?? index === 1)
     }
-  }
-  return null
+  })
 }
 
-const loadData = () => {
-  const data = props.pageData || {}
-  const headerData = parseField(data.pricing_compare5)
+const applyButtonData = (buttonList) => {
+  if (!buttonList.length) return
+  plans.value = plans.value.map((plan, index) => {
+    const button = buttonList[index]
+    if (!button) return plan
+    const label = extractValueText(button)
+    const buttonLabel = button.title || button.label || label || plan.buttonLabel
+    const link = button.link || button.url || button.href || plan.link
+    return {
+      ...plan,
+      buttonLabel: buttonLabel || plan.buttonLabel,
+      link: link || plan.link
+    }
+  })
+}
+
+const getRowValues = (data, index) => {
+  const baseKey = `item5_${index + 1}`
+  const altKey = `Item5_${index + 1}`
+  return toArrayData(data[baseKey] || data[altKey])
+}
+
+const isBooleanLike = (value) => {
+  if (typeof value === 'boolean') return true
+  if (typeof value === 'number') return value === 0 || value === 1
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    return ['true', 'false', 'yes', 'no', '1', '0'].includes(normalized)
+  }
+  return false
+}
+
+const toBooleanValue = (value) => {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value !== 0
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    if (['true', 'yes', '1'].includes(normalized)) return true
+    if (['false', 'no', '0', '-', '–'].includes(normalized)) return false
+  }
+  return Boolean(value)
+}
+
+const buildValueMap = (rowValues, isFeatureRow) => {
+  return plans.value.reduce((acc, plan, planIndex) => {
+    const value = rowValues[planIndex]
+    acc[plan.key] = isFeatureRow
+      ? toBooleanValue(value)
+      : (value === undefined || value === null || value === '' ? '—' : value)
+    return acc
+  }, {})
+}
+
+const buildRowsFromData = (data) => {
+  const rows = toArrayData(data.compare_main5)
+  if (!rows.length) return false
+
+  const newMetrics = []
+  const newFeatures = []
+
+  rows.forEach((row, index) => {
+    const rawValues = getRowValues(data, index).map(entry => extractValueText(entry))
+    const isFeatureRow = rawValues.length > 0 && rawValues.every(value => isBooleanLike(value))
+    const values = buildValueMap(rawValues, isFeatureRow)
+
+    const baseRow = {
+      title: row.title || row.name || `Row ${index + 1}`,
+      subtitle: row.subtitle || row.content || row.description || ''
+    }
+
+    if (isFeatureRow) {
+      newFeatures.push({ ...baseRow, values })
+    } else {
+      newMetrics.push({ ...baseRow, values })
+    }
+  })
+
+  if (newMetrics.length) metrics.value = newMetrics
+  if (newFeatures.length) features.value = newFeatures
+
+  return newMetrics.length > 0 || newFeatures.length > 0
+}
+
+const applyFallbackRows = (data) => {
+  const fallbackMetrics = toArrayData(data.pricing_metric5)
+  if (fallbackMetrics.length) {
+    metrics.value = fallbackMetrics.map(metric => ({
+      title: metric.title || 'Metric',
+      subtitle: metric.subtitle || metric.content || '',
+      values: metric.values || {}
+    }))
+  }
+
+  const fallbackFeatures = toArrayData(data.pricing_feature5)
+  if (fallbackFeatures.length) {
+    features.value = fallbackFeatures.map(feature => ({
+      title: feature.title || 'Feature',
+      subtitle: feature.subtitle || feature.content || '',
+      values: feature.values || {}
+    }))
+  }
+}
+
+const applyData = (data = {}) => {
+  if (!data || typeof data !== 'object') return
+
+  const headerData = toObjectData(data.compare5)
   if (headerData) {
     header.value = {
       title: headerData.title || header.value.title,
@@ -224,22 +367,48 @@ const loadData = () => {
     }
   }
 
-  const plansData = extractArray(data.pricing_plan5)
-  if (plansData) normalizePlans(plansData)
+  let plansData = toArrayData(data.compare_atribut5)
+  if (!plansData.length) plansData = toArrayData(data.pricing_plan5)
+  if (plansData.length) normalizePlans(plansData)
 
-  const metricsData = extractArray(data.pricing_metric5)
-  if (metricsData) normalizeMetrics(metricsData)
+  const buttonData = toArrayData(data.compare_button)
+  if (buttonData.length) applyButtonData(buttonData)
 
-  const featuresData = extractArray(data.pricing_feature5)
-  if (featuresData) normalizeFeatures(featuresData)
+  const hasRows = buildRowsFromData(data)
+  if (!hasRows) {
+    applyFallbackRows(data)
+  }
 }
+
+const loadDataFromLocalStorage = () => {
+  if (typeof window === 'undefined' || !window?.localStorage) return false
+  const raw = localStorage.getItem('customPageData:Pricing')
+  if (!raw) return false
+  try {
+    const parsed = JSON.parse(raw)
+    applyData(parsed)
+    return true
+  } catch (error) {
+    console.warn('Failed to parse customPageData:Pricing:', error)
+    return false
+  }
+}
+
+onMounted(() => {
+  const loaded = loadDataFromLocalStorage()
+  if (!loaded) {
+    applyData(props.pageData || {})
+  }
+})
 
 watch(
   () => props.pageData,
-  () => {
-    loadData()
+  (newValue) => {
+    if (newValue && typeof newValue === 'object' && Object.keys(newValue).length) {
+      applyData(newValue)
+    }
   },
-  { deep: true, immediate: true }
+  { deep: true }
 )
 
 const getMetricValue = (values, key) => {

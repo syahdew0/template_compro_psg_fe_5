@@ -1,23 +1,23 @@
 <template>
-  <div class="min-h-[400px] bg-gray-50 py-6 px-4 sm:px-6 lg:px-8 font-poppins antialiased">
+  <div class="bg-white py-24 px-4 sm:px-6 lg:px-8 font-poppins antialiased">
     <div class="max-w-7xl mx-auto">
       <div class="grid lg:grid-cols-2 gap-12 items-start">
         <!-- Left Column - Content -->
         <div class="space-y-8">
           <!-- Badge -->
           <div v-if="badge" class="inline-block">
-            <span class="text-teal-700 text-sm font-medium tracking-wide">
+            <span class="bg-[#F2F5F1] px-4 py-1 rounded-full text-green-900 text-lg font-medium tracking-wide">
               {{ badge }}
             </span>
           </div>
 
           <!-- Main Title -->
-          <h1 class="text-5xl font-bold text-gray-900 leading-tight">
+          <h1 class="text-5xl font-semibold text-gray-900 leading-tight">
             {{ mainTitle }}
           </h1>
 
           <!-- Main Content -->
-          <p class="text-lg text-gray-600 leading-relaxed">
+          <p class="text-xl text-gray-600 leading-relaxed">
             {{ mainContent }}
           </p>
 
@@ -43,7 +43,7 @@
                   />
                 </svg>
               </div>
-              <span class="text-gray-800 font-medium">
+              <span class="text-gray-800 text-lg font-medium">
                 {{ item.title }}
               </span>
             </div>

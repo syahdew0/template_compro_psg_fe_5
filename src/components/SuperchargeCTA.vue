@@ -1,5 +1,5 @@
 <template>
-  <section class="py-20 px-4 bg-white">
+  <section class="py-16 px-4 bg-white">
     <div class="max-w-4xl mx-auto text-center space-y-8">
       <div
         v-if="badgeText"
@@ -8,7 +8,7 @@
         {{ badgeText }}
       </div>
 
-      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-gray-900 leading-tight">
+      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-semibold text-gray-900 leading-tight">
         <span v-if="titleParts.before">{{ titleParts.before }} </span>
         <span
           v-if="titleParts.highlight"
@@ -30,7 +30,7 @@
       <div v-if="buttonText" class="pt-3">
         <a
           :href="buttonLink"
-          class="inline-flex items-center justify-center px-8 py-3 rounded-full bg-green-900 text-white text-lg font-semibold shadow-lg shadow-green-900/20 hover:bg-green-800 transition-all"
+          class="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-green-900 text-white text-lg font-semibold shadow-lg shadow-green-900/20 hover:bg-green-800 transition-all"
         >
           {{ buttonText }}
         </a>
@@ -54,7 +54,7 @@ const FALLBACK = {
   badge: 'Get Started',
   main: {
     title: 'Ready to supercharge your business?',
-    content: 'Grow sales and stay ahead in the competitive market by being among the first to benefit.'
+    content: 'Grow sales and stay ahead in the competitive market by being22 among the first to benefit.'
   },
   button: {
     title: 'Start 7-day free trial',

@@ -34,7 +34,7 @@
           </p>
           <button
             class="mt-6 inline-flex justify-center rounded-2xl px-6 py-3 bg-emerald-900 text-white text-sm font-semibold self-start"
-            @click="handleButtonClick(item.link)"
+            @click="handleButtonClick(item.link || buttonLink)"
           >
             {{ buttonText }}
           </button>
@@ -59,6 +59,7 @@ const badge = ref('Latest News')
 const title = ref('News and stories center')
 const description = ref('Explore insightful content that keeps you ahead of the curve to the pulse of what’s happening.')
 const buttonText = ref('Read more')
+const buttonLink = ref('')
 const items = ref([])
 
 const parseJSON = (value) => {
@@ -74,7 +75,11 @@ const parseJSON = (value) => {
 const toArray = (value) => {
   const parsed = parseJSON(value)
   if (!parsed) return []
-  if (Array.isArray(parsed)) return parsed
+  if (Array.isArray(parsed)) {
+    return parsed
+      .map((item) => parseJSON(item) ?? item) // parse stringified items
+      .filter(Boolean)
+  }
   if (Array.isArray(parsed?.items)) return parsed.items
   if (typeof parsed === 'object') return [parsed]
   return []
@@ -96,7 +101,9 @@ watchEffect(() => {
 
   const buttonData = toArray(data.news_button5)
   if (buttonData.length) {
-    buttonText.value = buttonData[0].title || buttonData[0].text || buttonText.value
+    const btn = buttonData[0]
+    buttonText.value = btn.title || btn.text || buttonText.value
+    buttonLink.value = btn.link || btn.url || buttonLink.value
   }
 
   const cardData = toArray(data.news_item5)
@@ -110,19 +117,33 @@ watchEffect(() => {
 })
 
 const handleButtonClick = (link) => {
-  if (!link) return
-  if (link.startsWith('#')) {
-    const target = document.getElementById(link.slice(1))
+  const targetLink = link && typeof link === 'object' && 'value' in link ? link.value : link
+  if (!targetLink) return
+
+  // Hash-router paths like "#/blog"
+  if (targetLink.startsWith('#/')) {
+    window.location.hash = targetLink.slice(1)
+    return
+  }
+
+  if (targetLink.startsWith('#')) {
+    const target = document.getElementById(targetLink.slice(1))
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
     return
   }
 
-  if (link.startsWith('http')) {
-    window.open(link, '_blank')
+  const isHttp = /^https?:\/\//i.test(targetLink)
+  if (isHttp) {
+    window.open(targetLink, '_blank')
+    return
+  }
+
+  if (targetLink.startsWith('/')) {
+    window.location.hash = targetLink
   } else {
-    window.location.href = link
+    window.location.href = targetLink
   }
 }
 

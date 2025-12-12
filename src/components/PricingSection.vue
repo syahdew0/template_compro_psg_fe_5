@@ -1,7 +1,7 @@
 <template>
   <section class="relative">
     <!-- Hero area with background -->
-    <div class="bg-[#F2F5F1] pb-56 pt-20 sm:pb-64 sm:pt-24 lg:pb-72 lg:pt-28">
+    <div class="bg-[#F2F5F1] pb-20 pt-20 sm:pb-64 sm:pt-24 lg:pb-72 lg:pt-28">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="space-y-5 text-center">
           <h1 class="text-3xl mt-16 font-bold leading-tight text-gray-900 sm:text-4xl lg:text-5xl">
@@ -41,7 +41,7 @@
     </div>
 
     <!-- Cards area with white background -->
-    <div class="bg-white pb-20 mt-24 pt-56 sm:pb-24 sm:pt-64 lg:pb-28 lg:pt-72">
+    <div class="bg-white pb-8 mt-24 pt-56 sm:pb-16 sm:pt-64 lg:pb-16 lg:pt-72">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="relative -mt-[28rem] grid gap-8 sm:-mt-[32rem] md:grid-cols-2 lg:-mt-[36rem] lg:grid-cols-3">
           <article
@@ -130,7 +130,11 @@ const parseField = (value) => {
 const toObjectArray = (value) => {
   const parsed = parseField(value)
   if (!parsed) return []
-  if (Array.isArray(parsed)) return parsed
+  if (Array.isArray(parsed)) {
+    return parsed
+      .map((item) => parseField(item) ?? item) // parse stringified items
+      .filter(Boolean)
+  }
   if (Array.isArray(parsed?.items)) return parsed.items
   if (typeof parsed === 'object') return [parsed]
   return []

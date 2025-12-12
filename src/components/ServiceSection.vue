@@ -1,10 +1,10 @@
 <template>
-  <section class="relative mt-16 bg-gray-100 overflow-hidden">
+  <section class="relative mt-10 bg-[#F2F5F1] overflow-hidden">
     <!-- Hero Section with Dynamic Slider Content -->
-    <div class="text-center py-16 sm:py-20 md:py-32 mt-8 sm:mt-12 md:mt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+    <div class="text-center py-12 sm:py-20 md:py-32 mt-8 sm:mt-12 md:mt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
       
       <!-- Main Title with Highlight - DYNAMIC FROM slider_home5 -->
-      <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl max-w-6xl mx-auto font-bold text-gray-900 leading-tight px-2 mb-8">
+      <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-5xl max-w-6xl mx-auto font-semibold text-gray-900 leading-tight px-2 mb-8">
         <span 
           v-for="(word, index) in currentSlide.titleWords" 
           :key="index"
@@ -13,7 +13,7 @@
         >
           <span 
             v-if="index === 0" 
-            class="bg-lime-300 px-3 py-1 rounded"
+            class="bg-green-300 px-3 py-1 rounded"
           >
             {{ word }}
           </span>
@@ -23,16 +23,18 @@
       </h1>
 
       <!-- Subtitle/Content - DYNAMIC FROM slider_home5 -->
-      <p class="mt-6 sm:mt-8 text-lg sm:text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto animate-fade-in px-2 leading-relaxed" 
+      <p class="mt-6 sm:mt-8 text-medium sm:text-lg md:text-lg text-gray-600 max-w-4xl mx-auto animate-fade-in px-2 leading-relaxed" 
          style="animation-delay: 0.5s">
         {{ currentSlide.content }}
       </p>
 
       <!-- Breadcrumb Navigation -->
       <div class="mt-10 sm:mt-12 flex items-center justify-center gap-2 text-gray-700 animate-fade-in-up" style="animation-delay: 0.7s">
-        <span class="font-medium text-base sm:text-lg">Home</span>
+        <RouterLink to="/" class="font-medium text-base sm:text-medium hover:text-lime-700 transition-colors">
+          Home
+        </RouterLink>
         <span class="text-gray-400">›</span>
-        <span class="font-medium text-base sm:text-lg">Services</span>
+        <span class="font-medium text-base sm:text-medium">Services</span>
       </div>
 
       <!-- Slider Navigation Dots (jika ada lebih dari 1 slide) -->

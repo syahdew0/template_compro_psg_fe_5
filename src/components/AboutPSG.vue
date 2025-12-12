@@ -1,5 +1,5 @@
 <template>
-  <section class="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50">
+  <section class="py-16 px-4 sm:px-6 lg:px-8 bg-white">
     <div class="max-w-7xl mx-auto">
       
       <!-- Top Section: Marketing Solutions + Audience Activity -->
@@ -19,11 +19,11 @@
           
           <!-- Two Column List -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-            <div v-for="(item, idx) in marketingItems" :key="idx" class="flex items-start gap-3">
+            <div v-for="(item, idx) in marketingItems" :key="`marketing-${idx}`" class="flex items-start gap-3">
               <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
-              <span class="text-gray-700" v-html="item.title"></span>
+              <span class="text-gray-700" v-html="item"></span>
             </div>
           </div>
         </div>
@@ -73,11 +73,11 @@
           
           <!-- Two Column List -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-            <div v-for="(item, idx) in predictiveItems" :key="idx" class="flex items-start gap-3">
+            <div v-for="(item, idx) in predictiveItems" :key="`predictive-${idx}`" class="flex items-start gap-3">
               <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
-              <span class="text-gray-700" v-html="item.title"></span>
+              <span class="text-gray-700" v-html="item"></span>
             </div>
           </div>
         </div>
@@ -111,29 +111,103 @@ const predictiveItems = ref([])
 // Carousel images from original code
 const carouselImages = ref([])
 
-// Get color based on percentage (removed as not needed anymore)
-// const getWeekColor = (percentage) => { ... }
-
-function parse(data) {
+/**
+ * Parse JSON string or return the data as is
+ * Handles double-stringified JSON from production
+ */
+function parseJSON(data) {
   if (!data) return null
+  
   if (typeof data === 'string') {
     try {
-      return JSON.parse(data)
-    } catch {
+      let parsed = JSON.parse(data)
+      // Handle double-stringified JSON
+      if (typeof parsed === 'string') {
+        try {
+          parsed = JSON.parse(parsed)
+        } catch (e2) {
+          // tetap pakai hasil parse pertama
+        }
+      }
+      return parsed
+    } catch (error) {
+      console.error('Failed to parse JSON:', error, 'Data:', data)
       return data
     }
   }
+  
   return data
+}
+
+/**
+ * Parse individual array item - handles stringified items in array
+ */
+function parseArrayItem(item) {
+  if (!item) return null
+  if (typeof item === 'object') return item
+  
+  if (typeof item === 'string') {
+    try {
+      let parsed = JSON.parse(item)
+      // Handle double-stringified
+      if (typeof parsed === 'string') {
+        try {
+          parsed = JSON.parse(parsed)
+        } catch (e2) {
+          // tetap pakai hasil parse pertama
+        }
+      }
+      return parsed
+    } catch (e) {
+      // Item bukan JSON, return as is
+      return item
+    }
+  }
+  
+  return item
+}
+
+/**
+ * Extract title from object or return string directly
+ * Handles array of JSON strings from production
+ */
+function extractItems(data) {
+  if (!data) return []
+  
+  const parsed = parseJSON(data)
+  
+  if (Array.isArray(parsed)) {
+    return parsed.map(item => {
+      // Parse item terlebih dahulu jika berupa string JSON
+      const parsedItem = parseArrayItem(item)
+      
+      // If parsed item is an object with title property, extract title
+      if (typeof parsedItem === 'object' && parsedItem !== null && parsedItem.title) {
+        return parsedItem.title
+      }
+      // If item is already a string, return as is
+      if (typeof parsedItem === 'string') {
+        return parsedItem
+      }
+      // If item is an object without title, try to stringify
+      return JSON.stringify(parsedItem)
+    }).filter(item => item) // filter out null/empty items
+  }
+  
+  // If not an array, return empty array
+  return []
 }
 
 watchEffect(() => {
   const allData = props.pageData || {}
 
+  console.log('PageData received:', allData)
+
   // Reset carousel images
   carouselImages.value = []
 
   // Parse Marketing Badge
-  const marketingBadgeData = parse(allData.marketing_badge5)
+  const marketingBadgeData = parseJSON(allData.marketing_badge5)
   if (Array.isArray(marketingBadgeData) && marketingBadgeData.length > 0) {
     marketingBadge.value = marketingBadgeData[0]
   } else if (marketingBadgeData && typeof marketingBadgeData === 'object') {
@@ -141,10 +215,9 @@ watchEffect(() => {
   }
 
   // Parse Marketing Main
-  const marketingMainData = parse(allData.marketing_main5)
+  const marketingMainData = parseJSON(allData.marketing_main5)
   if (Array.isArray(marketingMainData) && marketingMainData.length > 0) {
     marketingMain.value = marketingMainData[0]
-    // Extract image from marketing_main5
     if (marketingMainData[0].image) {
       carouselImages.value.push(marketingMainData[0].image)
     }
@@ -155,14 +228,12 @@ watchEffect(() => {
     }
   }
 
-  // Parse Marketing Items
-  const marketingItemsData = parse(allData.marketing_item5)
-  if (Array.isArray(marketingItemsData)) {
-    marketingItems.value = marketingItemsData
-  }
+  // Parse Marketing Items - PERBAIKAN DI SINI
+  marketingItems.value = extractItems(allData.marketing_item5)
+  console.log('Marketing Items:', marketingItems.value)
 
   // Parse Predictive Badge
-  const predictiveBadgeData = parse(allData.predictive_badge5)
+  const predictiveBadgeData = parseJSON(allData.predictive_badge5)
   if (Array.isArray(predictiveBadgeData) && predictiveBadgeData.length > 0) {
     predictiveBadge.value = predictiveBadgeData[0]
   } else if (predictiveBadgeData && typeof predictiveBadgeData === 'object') {
@@ -170,10 +241,9 @@ watchEffect(() => {
   }
 
   // Parse Predictive Main
-  const predictiveMainData = parse(allData.predictive_main5)
+  const predictiveMainData = parseJSON(allData.predictive_main5)
   if (Array.isArray(predictiveMainData) && predictiveMainData.length > 0) {
     predictiveMain.value = predictiveMainData[0]
-    // Extract image from predictive_main5
     if (predictiveMainData[0].image) {
       carouselImages.value.push(predictiveMainData[0].image)
     }
@@ -184,11 +254,9 @@ watchEffect(() => {
     }
   }
 
-  // Parse Predictive Items
-  const predictiveItemsData = parse(allData.predictive_item5)
-  if (Array.isArray(predictiveItemsData)) {
-    predictiveItems.value = predictiveItemsData
-  }
+  // Parse Predictive Items - PERBAIKAN DI SINI
+  predictiveItems.value = extractItems(allData.predictive_item5)
+  console.log('Predictive Items:', predictiveItems.value)
 
   // Ensure we have at least one image for the carousel
   if (carouselImages.value.length === 0) {

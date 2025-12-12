@@ -102,7 +102,11 @@ const parseField = (value) => {
 const toArray = (value) => {
   const parsed = parseField(value)
   if (!parsed) return []
-  if (Array.isArray(parsed)) return parsed
+  if (Array.isArray(parsed)) {
+    return parsed
+      .map((item) => parseField(item) ?? item) // parse stringified items
+      .filter(Boolean)
+  }
   if (Array.isArray(parsed?.items)) return parsed.items
   if (typeof parsed === 'object') return [parsed]
   return []

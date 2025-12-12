@@ -1,5 +1,5 @@
 <template>
-  <section class="py-20 px-4 sm:px-6 lg:px-20 bg-[#F2F5F1]">
+  <section class="py-28 px-4 sm:px-6 lg:px-20 bg-[#F2F5F1]">
     <div class="max-w-7xl mx-auto">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         <!-- Left Content Section -->
